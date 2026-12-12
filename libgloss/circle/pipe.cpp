@@ -78,7 +78,7 @@ namespace _CircleStdlib
             return nResult;
         }
 
-        int LSeek(int ptr, int dir) override
+        off_t LSeek(off_t ptr, int dir) override
         {
             errno = ESPIPE;
             return -1;

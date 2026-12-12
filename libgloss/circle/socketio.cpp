@@ -100,8 +100,8 @@ namespace _CircleStdlib
             delete mSocket;
         }
 
-        int
-        LSeek(int ptr, int dir)
+        off_t
+        LSeek(off_t ptr, int dir)
         {
             return -1;
         }
