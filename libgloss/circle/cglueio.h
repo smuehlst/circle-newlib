@@ -27,8 +27,8 @@ namespace _CircleStdlib
         virtual int
         Write (const void *pBuffer, int nCount) = 0;
 
-        virtual int
-        LSeek(int ptr, int dir) = 0;
+        virtual off_t
+        LSeek(off_t ptr, int dir) = 0;
 
         virtual int
         Close (void) = 0;

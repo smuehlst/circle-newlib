@@ -97,8 +97,8 @@ namespace _CircleStdlib
             return nResult;
         }
 
-        int
-        LSeek(int ptr, int dir)
+        off_t
+        LSeek(off_t ptr, int dir)
         {
             errno = ESPIPE;
             return -1;
@@ -361,8 +361,8 @@ namespace _CircleStdlib
             return result;
         }
 
-        int
-        LSeek(int ptr, int dir)
+        off_t
+        LSeek(off_t ptr, int dir)
         {
             /*
              * If whence is SEEK_SET, the file offset shall be set to
@@ -374,7 +374,7 @@ namespace _CircleStdlib
              * If whence is SEEK_END, the file offset shall be set to
              * the size of the file plus offset.
              */
-            int new_pos;
+            off_t new_pos;
             switch (dir)
             {
                 case SEEK_SET:
@@ -382,11 +382,11 @@ namespace _CircleStdlib
                     break;
 
                 case SEEK_CUR:
-                    new_pos = static_cast<int>(f_tell(&mFile)) + ptr;
+                    new_pos = static_cast<off_t>(f_tell(&mFile)) + ptr;
                     break;
 
                 case SEEK_END:
-                    new_pos = static_cast<int>(f_size(&mFile)) + ptr;
+                    new_pos = static_cast<off_t>(f_size(&mFile)) + ptr;
                     break;
 
                 default:
@@ -394,8 +394,16 @@ namespace _CircleStdlib
                     break;
             }
 
-            int result;
-            if (new_pos >= 0)
+            off_t result;
+            if (new_pos >= 0
+                && static_cast<unsigned long long>(new_pos)
+                   > static_cast<unsigned long long>(static_cast<FSIZE_t>(-1)))
+            {
+                /* Beyond what FatFs can address (4 GB without exFAT). */
+                errno = EOVERFLOW;
+                result = -1;
+            }
+            else if (new_pos >= 0)
             {
                 int const fresult = f_lseek(&mFile, static_cast<FSIZE_t>(new_pos));
 
@@ -684,8 +692,8 @@ _write (int fildes, char *ptr, int len)
     return file->GetGlueIO ()->Write (ptr, len);
 }
 
-extern "C" int
-_lseek(int fildes, int ptr, int dir)
+extern "C" _off_t
+_lseek(int fildes, _off_t ptr, int dir)
 {
     _CircleStdlib::CircleFile * const file = _CircleStdlib::FileTable::GetFile(fildes);
 
