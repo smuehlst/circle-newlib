@@ -10,6 +10,7 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <errno.h>
+#include <limits.h>
 #include <string.h>
 #include <stdlib.h>
 #include <circle/input/console.h>
@@ -374,7 +375,11 @@ namespace _CircleStdlib
              * If whence is SEEK_END, the file offset shall be set to
              * the size of the file plus offset.
              */
+            off_t const max_off =
+                static_cast<off_t>((1ULL << (sizeof(off_t) * CHAR_BIT - 1)) - 1);
             off_t new_pos;
+            bool overflow = false;
+
             switch (dir)
             {
                 case SEEK_SET:
@@ -382,12 +387,31 @@ namespace _CircleStdlib
                     break;
 
                 case SEEK_CUR:
-                    new_pos = static_cast<off_t>(f_tell(&mFile)) + ptr;
-                    break;
-
                 case SEEK_END:
-                    new_pos = static_cast<off_t>(f_size(&mFile)) + ptr;
+                {
+                    FSIZE_t const fbase =
+                        (dir == SEEK_CUR) ? f_tell(&mFile) : f_size(&mFile);
+                    if (static_cast<unsigned long long>(fbase)
+                        > static_cast<unsigned long long>(max_off))
+                    {
+                        overflow = true;
+                        new_pos = -1;
+                    }
+                    else
+                    {
+                        off_t const base = static_cast<off_t>(fbase);
+                        if (ptr > max_off - base)
+                        {
+                            overflow = true;
+                            new_pos = -1;
+                        }
+                        else
+                        {
+                            new_pos = base + ptr;
+                        }
+                    }
                     break;
+                }
 
                 default:
                     new_pos = -1;
@@ -395,11 +419,12 @@ namespace _CircleStdlib
             }
 
             off_t result;
-            if (new_pos >= 0
-                && static_cast<unsigned long long>(new_pos)
-                   > static_cast<unsigned long long>(static_cast<FSIZE_t>(-1)))
+            if (overflow
+                || (new_pos >= 0
+                    && static_cast<unsigned long long>(new_pos)
+                       > static_cast<unsigned long long>(static_cast<FSIZE_t>(-1))))
             {
-                /* Beyond what FatFs can address (4 GB without exFAT). */
+                /* Beyond off_t or what FatFs can address (4 GB without exFAT). */
                 errno = EOVERFLOW;
                 result = -1;
             }
