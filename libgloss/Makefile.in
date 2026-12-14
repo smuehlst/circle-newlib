@@ -794,6 +794,7 @@ circle_libcirclenewlib_a_LIBADD =
 @CONFIG_CIRCLE_TRUE@	circle/symlink.$(OBJEXT) \
 @CONFIG_CIRCLE_TRUE@	circle/times.$(OBJEXT) \
 @CONFIG_CIRCLE_TRUE@	circle/unlink.$(OBJEXT) \
+@CONFIG_CIRCLE_TRUE@	circle/utimes.$(OBJEXT) \
 @CONFIG_CIRCLE_TRUE@	circle/wait.$(OBJEXT)
 circle_libcirclenewlib_a_OBJECTS =  \
 	$(am_circle_libcirclenewlib_a_OBJECTS)
@@ -1912,6 +1913,7 @@ am__depfiles_remade = ./$(DEPDIR)/close.Po ./$(DEPDIR)/debug.Po \
 	circle/$(DEPDIR)/stat.Po circle/$(DEPDIR)/statvfs.Po \
 	circle/$(DEPDIR)/symlink.Po circle/$(DEPDIR)/sysconf.Po \
 	circle/$(DEPDIR)/times.Po circle/$(DEPDIR)/unlink.Po \
+	circle/$(DEPDIR)/utimes.Po \
 	circle/$(DEPDIR)/wait.Po cr16/$(DEPDIR)/_exit.Po \
 	cr16/$(DEPDIR)/_getenv.Po cr16/$(DEPDIR)/_rename.Po \
 	cr16/$(DEPDIR)/close.Po cr16/$(DEPDIR)/crt1.Po \
@@ -2961,6 +2963,7 @@ TEXINFO_TEX = ../texinfo/texinfo.tex
 @CONFIG_CIRCLE_TRUE@	circle/symlink.c \
 @CONFIG_CIRCLE_TRUE@	circle/times.c \
 @CONFIG_CIRCLE_TRUE@	circle/unlink.cpp \
+@CONFIG_CIRCLE_TRUE@	circle/utimes.cpp \
 @CONFIG_CIRCLE_TRUE@	circle/wait.c
 
 @CONFIG_CR16_TRUE@cr16_libh_a_SOURCES = \
@@ -4390,6 +4393,8 @@ circle/symlink.$(OBJEXT): circle/$(am__dirstamp) \
 circle/times.$(OBJEXT): circle/$(am__dirstamp) \
 	circle/$(DEPDIR)/$(am__dirstamp)
 circle/unlink.$(OBJEXT): circle/$(am__dirstamp) \
+	circle/$(DEPDIR)/$(am__dirstamp)
+circle/utimes.$(OBJEXT): circle/$(am__dirstamp) \
 	circle/$(DEPDIR)/$(am__dirstamp)
 circle/wait.$(OBJEXT): circle/$(am__dirstamp) \
 	circle/$(DEPDIR)/$(am__dirstamp)
@@ -6566,6 +6571,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@circle/$(DEPDIR)/sysconf.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@circle/$(DEPDIR)/times.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@circle/$(DEPDIR)/unlink.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@circle/$(DEPDIR)/utimes.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@circle/$(DEPDIR)/wait.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@cr16/$(DEPDIR)/_exit.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@cr16/$(DEPDIR)/_getenv.Po@am__quote@ # am--include-marker
@@ -11059,6 +11065,7 @@ distclean: distclean-recursive
 	-rm -f circle/$(DEPDIR)/sysconf.Po
 	-rm -f circle/$(DEPDIR)/times.Po
 	-rm -f circle/$(DEPDIR)/unlink.Po
+	-rm -f circle/$(DEPDIR)/utimes.Po
 	-rm -f circle/$(DEPDIR)/wait.Po
 	-rm -f cr16/$(DEPDIR)/_exit.Po
 	-rm -f cr16/$(DEPDIR)/_getenv.Po
@@ -12044,6 +12051,7 @@ maintainer-clean: maintainer-clean-recursive
 	-rm -f circle/$(DEPDIR)/sysconf.Po
 	-rm -f circle/$(DEPDIR)/times.Po
 	-rm -f circle/$(DEPDIR)/unlink.Po
+	-rm -f circle/$(DEPDIR)/utimes.Po
 	-rm -f circle/$(DEPDIR)/wait.Po
 	-rm -f cr16/$(DEPDIR)/_exit.Po
 	-rm -f cr16/$(DEPDIR)/_getenv.Po
