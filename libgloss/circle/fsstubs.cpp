@@ -6,14 +6,6 @@
 #include <sys/types.h>
 #include <unistd.h>
 
-#ifndef AT_FDCWD
-#define AT_FDCWD -100
-#endif
-
-#ifndef AT_REMOVEDIR
-#define AT_REMOVEDIR 0x800
-#endif
-
 extern "C"
 {
     int fchmodat(int /*dirfd*/, const char * /*pathname*/, mode_t /*mode*/,

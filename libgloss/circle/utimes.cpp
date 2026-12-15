@@ -20,10 +20,6 @@
 #include "circle_macros.h"
 #include <circle/timer.h>
 
-#ifndef AT_FDCWD
-#define AT_FDCWD -100
-#endif
-
 namespace
 {
     // Difference of the local time to UTC in seconds
