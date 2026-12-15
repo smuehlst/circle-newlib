@@ -13,6 +13,7 @@
 #include <sys/time.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <limits.h>
 #include <string.h>
 #include <time.h>
 
@@ -123,7 +124,15 @@ namespace _CircleStdlib
                                 + ((ftime >> 5) & 0x3F) * 60LL
                                 + (ftime & 0x1F) * 2LL;
 
-        return static_cast<time_t> (local - TimeZoneSeconds ());
+        long long const unix_time = local - TimeZoneSeconds ();
+        long long const max_time =
+            static_cast<long long> ((1ULL << (sizeof (time_t) * CHAR_BIT - 1)) - 1);
+        if (unix_time > max_time)
+        {
+            return static_cast<time_t> (max_time);
+        }
+
+        return static_cast<time_t> (unix_time);
     }
 
     bool UnixToFatTime (time_t t, WORD *pfdate, WORD *pftime)
