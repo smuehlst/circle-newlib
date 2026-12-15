@@ -128,23 +128,24 @@ namespace _CircleStdlib
 
     bool UnixToFatTime (time_t t, WORD *pfdate, WORD *pftime)
     {
-        long long local = static_cast<long long> (t) + TimeZoneSeconds ();
+        // FAT local time range: 1980-01-01 00:00:00 to 2107-12-31 23:59:59
+        long long const FatMinLocal = DaysFromCivil (1980, 1, 1) * 86400LL;
+        long long const FatMaxLocal = DaysFromCivil (2108, 1, 1) * 86400LL - 1;
 
-        long long days = local / 86400;
-        long long secs = local % 86400;
-        if (secs < 0)
+        long long const tz = TimeZoneSeconds ();
+        long long const t_ll = static_cast<long long> (t);
+        if (t_ll < FatMinLocal - tz || t_ll > FatMaxLocal - tz)
         {
-            secs += 86400;
-            days--;
+            return false;
         }
+
+        long long const local = t_ll + tz;
+        long long const days = local / 86400;
+        long long const secs = local % 86400;
 
         int year;
         unsigned month, day;
         CivilFromDays (days, &year, &month, &day);
-        if (year < 1980 || year > 2107)
-        {
-            return false;
-        }
 
         *pfdate = static_cast<WORD> (((year - 1980) << 9) | (month << 5) | day);
         *pftime = static_cast<WORD> (((secs / 3600) << 11)
