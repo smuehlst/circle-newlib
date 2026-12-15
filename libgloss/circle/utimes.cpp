@@ -67,8 +67,10 @@ namespace
             return ENOTDIR;
 
         case FR_WRITE_PROTECTED:
-        case FR_DENIED:
             return EROFS;
+
+        case FR_DENIED:
+            return EACCES;
 
         default:
             return EIO;
