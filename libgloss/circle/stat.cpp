@@ -16,6 +16,7 @@
 #include "circle_macros.h"
 #include "circle_glue.h"
 #include "cglueio.h"
+#include "filetime.h"
 
 extern "C" int
 _stat(const char *file, struct stat *statbuf)
@@ -80,6 +81,11 @@ _stat(const char *file, struct stat *statbuf)
 	statbuf->st_size = finfo.fsize;
 	statbuf->st_blksize = 512;
 	statbuf->st_blocks = (finfo.fsize + 511) / 512;
+
+	// FAT keeps only the modification time
+	statbuf->st_mtime = _CircleStdlib::FatTimeToUnix (finfo.fdate, finfo.ftime);
+	statbuf->st_atime = statbuf->st_mtime;
+	statbuf->st_ctime = statbuf->st_mtime;
 
 	return 0;
 }

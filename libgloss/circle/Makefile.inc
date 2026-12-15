@@ -39,4 +39,5 @@ multilibtool_LIBRARIES += %D%/libcirclenewlib.a
 	%D%/symlink.c \
 	%D%/times.c \
 	%D%/unlink.cpp \
+	%D%/utimes.cpp \
 	%D%/wait.c

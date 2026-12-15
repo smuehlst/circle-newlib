@@ -71,19 +71,6 @@ extern "C"
         return stat(pathname, buf);
     }
 
-    int utimes(const char * /*filename*/, const struct timeval /*times*/[2])
-    {
-        errno = ENOSYS;
-        return -1;
-    }
-
-    int utimensat(int /*dirfd*/, const char * /*pathname*/,
-                  const struct timespec /*times*/[2], int /*flags*/)
-    {
-        errno = ENOSYS;
-        return -1;
-    }
-
     int symlink(const char * /*target*/, const char * /*linkpath*/)
     {
         errno = ENOSYS;
