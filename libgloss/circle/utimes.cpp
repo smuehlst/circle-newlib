@@ -220,8 +220,7 @@ extern "C"
         else if (times[1].tv_nsec == UTIME_OMIT)
         {
             // Nothing to change, but the file must exist
-            FILINFO finfo;
-            const FRESULT fr = pathname && *pathname ? f_stat (pathname, &finfo)
+            FRESULT const fr = pathname && *pathname ? f_stat (pathname, nullptr)
                                                      : FR_NO_FILE;
             if (fr != FR_OK)
             {
