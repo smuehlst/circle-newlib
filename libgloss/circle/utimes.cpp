@@ -79,6 +79,17 @@ namespace
         }
     }
 
+    bool IsValidUsec (suseconds_t usec)
+    {
+        return usec >= 0 && usec < 1000000;
+    }
+
+    bool IsValidTimespecNsec (long nsec)
+    {
+        return nsec == UTIME_NOW || nsec == UTIME_OMIT
+               || (nsec >= 0 && nsec < 1000000000L);
+    }
+
     // Set the modification time of a file or directory
     int SetModificationTime (const char *path, time_t t)
     {
@@ -170,22 +181,36 @@ extern "C"
 
     int utimes (const char *filename, const struct timeval times[2])
     {
-        const time_t t = times ? times[1].tv_sec : time (nullptr);
-        if (times && (times[1].tv_usec < 0 || times[1].tv_usec >= 1000000))
+        if (times && (!IsValidUsec (times[0].tv_usec)
+                      || !IsValidUsec (times[1].tv_usec)))
         {
             errno = EINVAL;
             return -1;
         }
 
+        time_t const t = times ? times[1].tv_sec : time (nullptr);
         return SetModificationTime (filename, t);
     }
 
     int utimensat (int dirfd, const char *pathname,
-                   const struct timespec times[2], int /*flags*/)
+                   const struct timespec times[2], int flags)
     {
+        if ((flags & ~AT_SYMLINK_NOFOLLOW) != 0)
+        {
+            errno = EINVAL;
+            return -1;
+        }
+
         if (dirfd != AT_FDCWD)
         {
             errno = ENOTSUP;
+            return -1;
+        }
+
+        if (times && (!IsValidTimespecNsec (times[0].tv_nsec)
+                      || !IsValidTimespecNsec (times[1].tv_nsec)))
+        {
+            errno = EINVAL;
             return -1;
         }
 
@@ -206,11 +231,6 @@ extern "C"
                 return -1;
             }
             return 0;
-        }
-        else if (times[1].tv_nsec < 0 || times[1].tv_nsec >= 1000000000)
-        {
-            errno = EINVAL;
-            return -1;
         }
         else
         {
