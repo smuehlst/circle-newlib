@@ -33,22 +33,23 @@ namespace
     long long DaysFromCivil (int y, unsigned m, unsigned d)
     {
         y -= m <= 2;
-        const long long era = (y >= 0 ? y : y - 399) / 400;
-        const unsigned yoe = static_cast<unsigned> (y - era * 400);
-        const unsigned doy = (153 * (m + (m > 2 ? -3 : 9)) + 2) / 5 + d - 1;
-        const unsigned doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+        long long const era = (y >= 0 ? y : y - 399) / 400;
+        unsigned const yoe = static_cast<unsigned> (y - era * 400);
+        unsigned const doy = (153 * (m > 2 ? m - 3 : m + 9) + 2) / 5 + d - 1;
+        unsigned const doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
         return era * 146097 + static_cast<long long> (doe) - 719468;
     }
 
     // Date for days since 1970-01-01
-    void CivilFromDays (long long z, int *py, unsigned *pm, unsigned *pd)
+    void CivilFromDays (long long z, int * const py, unsigned * const pm,
+                        unsigned * const pd)
     {
         z += 719468;
-        const long long era = (z >= 0 ? z : z - 146096) / 146097;
-        const unsigned doe = static_cast<unsigned> (z - era * 146097);
-        const unsigned yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
-        const unsigned doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-        const unsigned mp = (5 * doy + 2) / 153;
+        long long const era = (z >= 0 ? z : z - 146096) / 146097;
+        unsigned const doe = static_cast<unsigned> (z - era * 146097);
+        unsigned const yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+        unsigned const doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+        unsigned const mp = (5 * doy + 2) / 153;
         *pd = doy - (153 * mp + 2) / 5 + 1;
         *pm = mp < 10 ? mp + 3 : mp - 9;
         *py = static_cast<int> (static_cast<long long> (yoe) + era * 400) + (*pm <= 2);
@@ -89,7 +90,7 @@ namespace
     }
 
     // Set the modification time of a file or directory
-    int SetModificationTime (const char *path, time_t t)
+    int SetModificationTime (char const * const path, time_t t)
     {
         if (!path || *path == '\0')
         {
@@ -105,7 +106,7 @@ namespace
             return -1;
         }
 
-        const FRESULT fr = f_utime (path, &finfo);
+        FRESULT const fr = f_utime (path, &finfo);
         if (fr != FR_OK)
         {
             errno = ErrnoFromFResult (fr);
@@ -120,15 +121,15 @@ namespace _CircleStdlib
 {
     time_t FatTimeToUnix (WORD fdate, WORD ftime)
     {
-        const unsigned month = (fdate >> 5) & 0x0F;
-        const unsigned day = fdate & 0x1F;
+        unsigned const month = (fdate >> 5) & 0x0F;
+        unsigned const day = fdate & 0x1F;
         if (month < 1 || month > 12 || day < 1)
         {
             return 0;
         }
 
-        const int year = 1980 + (fdate >> 9);
-        const long long local = DaysFromCivil (year, month, day) * 86400LL
+        int const year = 1980 + (fdate >> 9);
+        long long const local = DaysFromCivil (year, month, day) * 86400LL
                                 + (ftime >> 11) * 3600LL
                                 + ((ftime >> 5) & 0x3F) * 60LL
                                 + (ftime & 0x1F) * 2LL;
@@ -144,7 +145,7 @@ namespace _CircleStdlib
         return static_cast<time_t> (unix_time);
     }
 
-    bool UnixToFatTime (time_t t, WORD *pfdate, WORD *pftime)
+    bool UnixToFatTime (time_t t, WORD * const pfdate, WORD * const pftime)
     {
         // FAT local time range: 1980-01-01 00:00:00 to 2107-12-31 23:59:59
         long long const FatMinLocal = DaysFromCivil (1980, 1, 1) * 86400LL;
@@ -177,7 +178,7 @@ extern "C"
 {
     // FAT keeps only the modification time, so the access time is ignored.
 
-    int utimes (const char *filename, const struct timeval times[2])
+    int utimes (char const * const filename, struct timeval const times[2])
     {
         if (times && (!IsValidUsec (times[0].tv_usec)
                       || !IsValidUsec (times[1].tv_usec)))
@@ -190,8 +191,8 @@ extern "C"
         return SetModificationTime (filename, t);
     }
 
-    int utimensat (int dirfd, const char *pathname,
-                   const struct timespec times[2], int flags)
+    int utimensat (int dirfd, char const * const pathname,
+                   struct timespec const times[2], int flags)
     {
         if ((flags & ~AT_SYMLINK_NOFOLLOW) != 0)
         {
