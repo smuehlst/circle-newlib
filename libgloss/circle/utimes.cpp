@@ -61,11 +61,9 @@ namespace
         switch (fr)
         {
         case FR_NO_FILE:
+        case FR_NO_PATH:
         case FR_INVALID_NAME:
             return ENOENT;
-
-        case FR_NO_PATH:
-            return ENOTDIR;
 
         case FR_WRITE_PROTECTED:
             return EROFS;

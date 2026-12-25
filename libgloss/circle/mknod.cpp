@@ -19,12 +19,6 @@ mknod (char const * const pathname, mode_t const /* mode */, dev_t const /* dev 
 		return -1;
 	}
 
-	if (errno == ENOTDIR)
-	{
-		errno = ENOENT;
-		return -1;
-	}
-
 	int const fd = open (pathname, O_CREAT | O_WRONLY, 0666);
 	if (fd >= 0)
 	{
@@ -32,6 +26,11 @@ mknod (char const * const pathname, mode_t const /* mode */, dev_t const /* dev 
 		return 0;
 	}
 
-	errno = EACCES;
+	// ENOENT: a directory in the path does not exist
+	if (errno != ENOENT)
+	{
+		errno = EACCES;
+	}
+
 	return -1;
 }
