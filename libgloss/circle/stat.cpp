@@ -37,6 +37,7 @@ _stat(const char *file, struct stat *statbuf)
 		case FR_NO_FILE:
 		case FR_NO_PATH:
 		case FR_INVALID_NAME:
+		case FR_INVALID_DRIVE:
 			errno = ENOENT;
 			break;
 

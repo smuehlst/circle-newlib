@@ -256,11 +256,8 @@ namespace _CircleStdlib
                     case FR_NO_FILE:
                     case FR_NO_PATH:
                     case FR_INVALID_NAME:
-                        errno = ENOENT;
-                        break;
-
                     case FR_INVALID_DRIVE:
-                        errno = ENOTDIR;
+                        errno = ENOENT;
                         break;
 
                     case FR_NOT_ENOUGH_CORE:
@@ -791,11 +788,8 @@ truncate (char const *path, off_t length)
             case FR_NO_FILE:
             case FR_NO_PATH:
             case FR_INVALID_NAME:
-                errno = ENOENT;
-                break;
-
             case FR_INVALID_DRIVE:
-                errno = ENOTDIR;
+                errno = ENOENT;
                 break;
 
             case FR_DENIED:
