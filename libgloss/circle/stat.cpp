@@ -35,12 +35,9 @@ _stat(const char *file, struct stat *statbuf)
 		switch (fr)
 		{
 		case FR_NO_FILE:
+		case FR_NO_PATH:
 		case FR_INVALID_NAME:
 			errno = ENOENT;
-			break;
-
-		case FR_NO_PATH:
-			errno = ENOTDIR;
 			break;
 
 		default:

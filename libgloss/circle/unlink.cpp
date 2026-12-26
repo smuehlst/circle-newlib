@@ -24,9 +24,6 @@ _unlink (const char *name)
             switch (fresult)
             {
                 case FR_NO_PATH:
-                    errno = ENOTDIR;
-                    break;
-
                 case FR_NO_FILE:
                 case FR_INVALID_NAME:
                 case FR_INVALID_DRIVE:

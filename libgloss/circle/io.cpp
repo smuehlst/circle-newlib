@@ -254,11 +254,11 @@ namespace _CircleStdlib
                         break;
 
                     case FR_NO_FILE:
+                    case FR_NO_PATH:
                     case FR_INVALID_NAME:
                         errno = ENOENT;
                         break;
 
-                    case FR_NO_PATH:
                     case FR_INVALID_DRIVE:
                         errno = ENOTDIR;
                         break;
@@ -789,11 +789,11 @@ truncate (char const *path, off_t length)
         switch (open_result)
         {
             case FR_NO_FILE:
+            case FR_NO_PATH:
             case FR_INVALID_NAME:
                 errno = ENOENT;
                 break;
 
-            case FR_NO_PATH:
             case FR_INVALID_DRIVE:
                 errno = ENOTDIR;
                 break;
