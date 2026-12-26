@@ -77,7 +77,11 @@ _stat(const char *file, struct stat *statbuf)
 	statbuf->st_uid = 0;
 	statbuf->st_gid = 0;
 	statbuf->st_size = finfo.fsize;
-	statbuf->st_blksize = 512;
+
+	// Preferred I/O size, newlib uses it as the buffer size of a FILE.
+	// Must be a power of two, see fseeko.c.
+	statbuf->st_blksize = 4096;
+
 	statbuf->st_blocks = (finfo.fsize + 511) / 512;
 
 	// FAT keeps only the modification time
